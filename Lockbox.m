@@ -195,24 +195,32 @@ static NSString *_defaultKeyPrefix = nil;
 
 -(BOOL)archiveObject:(id<NSSecureCoding>)object forKey:(NSString *)key accessibility:(CFTypeRef)accessibility
 {
-    NSMutableData *data = [NSMutableData new];
-    NSKeyedArchiver *archiver = [[NSKeyedArchiver alloc] initForWritingWithMutableData:data];
-    [archiver encodeObject:object forKey:key];
-    [archiver finishEncoding];
-    
+    NSError *error = nil;
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:object
+                                         requiringSecureCoding:YES
+                                                         error:&error];
+    if (!data) {
+        DLog(@"[archiveObject] Failed to archive object for key %@: %@", key, error);
+        return NO;
+    }
     return [self setData:data forKey:key accessibility:accessibility];
 }
 
 -(id)unarchiveObjectForKey:(NSString *)key
 {
     NSData *data = [self dataForKey:key];
+    NSError *error = nil;
     if (!data)
         return nil;
 
     id object = nil;
     @try {
-        NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingWithData:data];
-        object = [unarchiver decodeObjectForKey:key];
+        object = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSObject class]  // adjust class as needed
+                                                   fromData:data
+                                                      error:&error];
+        if (!object && error) {
+            DLog(@"Failed to unarchive object for key %@: %@", key, error);
+        }
     }
     @catch (NSException *exception) {
         DLog(@"failed for key %@: %@", key, exception.description);
