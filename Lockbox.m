@@ -206,7 +206,7 @@ static NSString *_defaultKeyPrefix = nil;
     return [self setData:data forKey:key accessibility:accessibility];
 }
 
--(id)unarchiveObjectForKey:(NSString *)key
+-(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key
 {
     NSData *data = [self dataForKey:key];
     NSError *error = nil;
@@ -215,7 +215,7 @@ static NSString *_defaultKeyPrefix = nil;
 
     id object = nil;
     @try {
-        object = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSObject class]  // adjust class as needed
+        object = [NSKeyedUnarchiver unarchivedObjectOfClass:cls  // adjust class as needed
                                                    fromData:data
                                                       error:&error];
         if (!object && error) {
@@ -355,9 +355,9 @@ static NSString *_defaultKeyPrefix = nil;
     return [_lockBox archiveObject:object forKey:key accessibility:accessibility];
 }
 
-+(id)unarchiveObjectForKey:(NSString *)key
++(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key
 {
-    return [_lockBox unarchiveObjectForKey:key];
+    return [_lockBox unarchiveObjectOfClass:(Class)cls ForKey:key];
 }
 
 +(BOOL)setString:(NSString *)value forKey:(NSString *)key
