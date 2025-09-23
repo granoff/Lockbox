@@ -206,6 +206,13 @@ static NSString *_defaultKeyPrefix = nil;
     return [self setData:data forKey:key accessibility:accessibility];
 }
 
+-(id)unarchiveObjectForKey:(NSString *)key
+{
+    DLog(@"-(id)unarchiveObjectForKey:(NSString *)key is depracated and will soon be blocked by Apple.\
+         Please migrate to -(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key");
+    return [self unarchiveObjectOfClass:[NSObject class] ForKey:key];
+}
+
 -(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key
 {
     NSData *data = [self dataForKey:key];
@@ -353,6 +360,13 @@ static NSString *_defaultKeyPrefix = nil;
 +(BOOL)archiveObject:(id<NSSecureCoding>)object forKey:(NSString *)key accessibility:(CFTypeRef)accessibility
 {
     return [_lockBox archiveObject:object forKey:key accessibility:accessibility];
+}
+
++(id)unarchiveObjectForKey:(NSString *)key
+{
+    DLog(@"+(id)unarchiveObjectForKey:(NSString *)key is depracated and will soon be blocked by Apple.\
+         Please migrate to +(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key");
+    return [_lockBox unarchiveObjectOfClass:[NSObject class] ForKey:key];
 }
 
 +(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key
