@@ -208,12 +208,10 @@ static NSString *_defaultKeyPrefix = nil;
 
 -(id)unarchiveObjectForKey:(NSString *)key
 {
-    DLog(@"-(id)unarchiveObjectForKey:(NSString *)key is depracated and will soon be blocked by Apple.\
-         Please migrate to -(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key");
-    return [self unarchiveObjectOfClass:[NSObject class] ForKey:key];
+    return [self unarchiveObjectOfClass:[NSObject class] forKey:key];
 }
 
--(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key
+-(id)unarchiveObjectOfClass:(Class)cls forKey:(NSString *)key
 {
     NSData *data = [self dataForKey:key];
     NSError *error = nil;
@@ -364,14 +362,12 @@ static NSString *_defaultKeyPrefix = nil;
 
 +(id)unarchiveObjectForKey:(NSString *)key
 {
-    DLog(@"+(id)unarchiveObjectForKey:(NSString *)key is depracated and will soon be blocked by Apple.\
-         Please migrate to +(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key");
-    return [_lockBox unarchiveObjectOfClass:[NSObject class] ForKey:key];
+    return [_lockBox unarchiveObjectOfClass:[NSObject class] forKey:key];
 }
 
-+(id)unarchiveObjectOfClass:(Class)cls ForKey:(NSString *)key
++(id)unarchiveObjectOfClass:(Class)cls forKey:(NSString *)key
 {
-    return [_lockBox unarchiveObjectOfClass:(Class)cls ForKey:key];
+    return [_lockBox unarchiveObjectOfClass:(Class)cls forKey:key];
 }
 
 +(BOOL)setString:(NSString *)value forKey:(NSString *)key
