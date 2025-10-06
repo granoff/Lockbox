@@ -213,25 +213,9 @@ static NSString *_defaultKeyPrefix = nil;
 
 -(id)unarchiveObjectOfClass:(Class)cls forKey:(NSString *)key
 {
-    NSData *data = [self dataForKey:key];
-    NSError *error = nil;
-    if (!data)
-        return nil;
-
-    id object = nil;
-    @try {
-        object = [NSKeyedUnarchiver unarchivedObjectOfClass:cls
-                                                   fromData:data
-                                                      error:&error];
-        if (!object && error) {
-            DLog(@"Failed to unarchive object for key %@: %@", key, error);
-        }
-    }
-    @catch (NSException *exception) {
-        DLog(@"failed for key %@: %@", key, exception.description);
-    }
-    
-    return object;
+    NSSet *allowedClass = [NSSet setWithObject:cls];
+    return [self unarchiveObjectOfClasses:allowedClass
+                                   forKey:key];
 }
 
 -(id)unarchiveObjectOfClasses:(NSSet*)clsSet forKey:(NSString *)key
