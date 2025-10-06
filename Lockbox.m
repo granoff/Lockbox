@@ -220,7 +220,7 @@ static NSString *_defaultKeyPrefix = nil;
 
     id object = nil;
     @try {
-        object = [NSKeyedUnarchiver unarchivedObjectOfClass:cls  // adjust class as needed
+        object = [NSKeyedUnarchiver unarchivedObjectOfClass:cls
                                                    fromData:data
                                                       error:&error];
         if (!object && error) {
@@ -233,6 +233,30 @@ static NSString *_defaultKeyPrefix = nil;
     
     return object;
 }
+
+-(id)unarchiveObjectOfClasses:(NSSet*)clsSet forKey:(NSString *)key
+{
+    NSData *data = [self dataForKey:key];
+    NSError *error = nil;
+    if (!data)
+        return nil;
+
+    id object = nil;
+    @try {
+        object = [NSKeyedUnarchiver unarchivedObjectOfClasses:clsSet
+                                                     fromData:data
+                                                        error:&error];
+        if (!object && error) {
+            DLog(@"Failed to unarchive object for key %@: %@", key, error);
+        }
+    }
+    @catch (NSException *exception) {
+        DLog(@"failed for key %@: %@", key, exception.description);
+    }
+
+    return object;
+}
+
 
 
 -(BOOL)setString:(NSString *)value forKey:(NSString *)key
@@ -368,6 +392,11 @@ static NSString *_defaultKeyPrefix = nil;
 +(id)unarchiveObjectOfClass:(Class)cls forKey:(NSString *)key
 {
     return [_lockBox unarchiveObjectOfClass:(Class)cls forKey:key];
+}
+
++(id)unarchiveObjectOfClasses:(NSSet*)clsSet forKey:(NSString *)key
+{
+    return [_lockBox unarchiveObjectOfClasses:clsSet forKey:key];
 }
 
 +(BOOL)setString:(NSString *)value forKey:(NSString *)key

@@ -30,6 +30,7 @@
 
 -(id)unarchiveObjectForKey:(NSString *)key DEPRECATED_MSG_ATTRIBUTE("Migrate to -unarchiveObjectOfClass:forKey:");;
 -(id)unarchiveObjectOfClass:(Class)cls forKey:(NSString *)key;
+-(id)unarchiveObjectOfClasses:(NSSet*)clsSet forKey:(NSString *)key;
 
 -(BOOL)setString:(NSString *)value forKey:(NSString *)key DEPRECATED_MSG_ATTRIBUTE("Migrate to -archiveObject:forKey:");
 -(BOOL)setString:(NSString *)value forKey:(NSString *)key accessibility:(CFTypeRef)accessibility DEPRECATED_MSG_ATTRIBUTE("Migrate to -archiveObject:forKey:accesibility");
@@ -60,6 +61,7 @@
 
 +(id)unarchiveObjectForKey:(NSString *)key DEPRECATED_MSG_ATTRIBUTE("Migrate to +unarchiveObjectofClass:forKey:");
 +(id)unarchiveObjectOfClass:(Class)cls forKey:(NSString *)key;
++(id)unarchiveObjectOfClasses:(NSSet*)clsSet forKey:(NSString *)key;
 
 +(BOOL)setString:(NSString *)value forKey:(NSString *)key DEPRECATED_MSG_ATTRIBUTE("Migrate to +archiveObject:forKey:");
 +(BOOL)setString:(NSString *)value forKey:(NSString *)key accessibility:(CFTypeRef)accessibility DEPRECATED_MSG_ATTRIBUTE("Migrate to +archiveObject:forKey:accesibility");
