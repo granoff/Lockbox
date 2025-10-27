@@ -195,31 +195,52 @@ static NSString *_defaultKeyPrefix = nil;
 
 -(BOOL)archiveObject:(id<NSSecureCoding>)object forKey:(NSString *)key accessibility:(CFTypeRef)accessibility
 {
-    NSMutableData *data = [NSMutableData new];
-    NSKeyedArchiver *archiver = [[NSKeyedArchiver alloc] initForWritingWithMutableData:data];
-    [archiver encodeObject:object forKey:key];
-    [archiver finishEncoding];
-    
+    NSError *error = nil;
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:object
+                                         requiringSecureCoding:YES
+                                                         error:&error];
+    if (!data) {
+        DLog(@"[archiveObject] Failed to archive object for key %@: %@", key, error);
+        return NO;
+    }
     return [self setData:data forKey:key accessibility:accessibility];
 }
 
 -(id)unarchiveObjectForKey:(NSString *)key
 {
+    return [self unarchiveObjectOfClass:[NSObject class] forKey:key];
+}
+
+-(id)unarchiveObjectOfClass:(Class)cls forKey:(NSString *)key
+{
+    NSSet *allowedClass = [NSSet setWithObject:cls];
+    return [self unarchiveObjectOfClasses:allowedClass
+                                   forKey:key];
+}
+
+-(id)unarchiveObjectOfClasses:(NSSet*)clsSet forKey:(NSString *)key
+{
     NSData *data = [self dataForKey:key];
+    NSError *error = nil;
     if (!data)
         return nil;
 
     id object = nil;
     @try {
-        NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingWithData:data];
-        object = [unarchiver decodeObjectForKey:key];
+        object = [NSKeyedUnarchiver unarchivedObjectOfClasses:clsSet
+                                                     fromData:data
+                                                        error:&error];
+        if (!object && error) {
+            DLog(@"Failed to unarchive object for key %@: %@", key, error);
+        }
     }
     @catch (NSException *exception) {
         DLog(@"failed for key %@: %@", key, exception.description);
     }
-    
+
     return object;
 }
+
 
 
 -(BOOL)setString:(NSString *)value forKey:(NSString *)key
@@ -349,7 +370,17 @@ static NSString *_defaultKeyPrefix = nil;
 
 +(id)unarchiveObjectForKey:(NSString *)key
 {
-    return [_lockBox unarchiveObjectForKey:key];
+    return [_lockBox unarchiveObjectOfClass:[NSObject class] forKey:key];
+}
+
++(id)unarchiveObjectOfClass:(Class)cls forKey:(NSString *)key
+{
+    return [_lockBox unarchiveObjectOfClass:(Class)cls forKey:key];
+}
+
++(id)unarchiveObjectOfClasses:(NSSet*)clsSet forKey:(NSString *)key
+{
+    return [_lockBox unarchiveObjectOfClasses:clsSet forKey:key];
 }
 
 +(BOOL)setString:(NSString *)value forKey:(NSString *)key
